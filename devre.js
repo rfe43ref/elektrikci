@@ -3,10 +3,16 @@ const $=(t,c,ic,txt)=>{const x=document.createElement(t);if(c)x.className=c;if(t
 // Test noktaları
 const N={bp:[112,579],bn:[228,579],kb:[86,551],ks:[29,551],r86:[13,371],r87:[90,285],r85:[160,371],r30:[89,450],s1:[294,378],s2:[328,378],h1:[196,207],h2:[210,207],w1a:[285,300],w1b:[347,300],w2a:[285,264],w2b:[347,264],ga:[286,662],gb:[350,662],sase:[380,715]};
 // Kablolar: [uç, uç, ad, çizim yolu]
-const W=[['bp','kb','Akü (+) – anahtar kablosu','M112 579Q104 551 86 551'],['ks','r30','Anahtar – röle 30 kablosu','M29 551V495H184V478H104Q89 476 89 450'],['ks','r86','Anahtar – röle 86 kablosu','M29 551V495H190V245H6V371H13'],['r87','h1','Röle 87 – rezistans kablosu','M90 285Q92 268 112 268H188V250Q196 228 196 207'],['h2','w2a','Rezistans – w2 kablosu','M210 207Q210 232 195 250V290Q240 264 285 264'],['r85','s1','Röle 85 – düğme kablosu','M160 371H192V347H285Q294 350 294 378'],['s2','w1a','Düğme – w1 kablosu','M328 378V340Q326 337 310 337H198V315Q240 300 285 300'],['bn','ga','Akü şasi kablosu','M228 579Q266 579 266 620Q266 662 286 662'],['w1b','sase','w1 şasi noktası',''],['w2b','sase','w2 şasi noktası',''],['gb','sase','Gövde şasi noktası','']];
+const W=[['bp','kb','Akü (+) – anahtar kablosu','M112 579Q104 551 86 551'],['ks','r30','Anahtar – röle 30 kablosu','M29 551V495H184V478H104Q89 476 89 450'],['ks','r86','Anahtar – röle 86 kablosu','M29 551V495H190V245H6V371H13'],['r87','h1','Röle 87 – YUK kablosu','M90 285Q92 268 112 268H188V250Q196 228 196 207'],['h2','w2a','YUK – w2 kablosu','M210 207Q210 232 195 250V290Q240 264 285 264'],['r85','s1','Röle 85 – düğme kablosu','M160 371H192V347H285Q294 350 294 378'],['s2','w1a','Düğme – w1 kablosu','M328 378V340Q326 337 310 337H198V315Q240 300 285 300'],['bn','ga','Akü şasi kablosu','M228 579Q266 579 266 620Q266 662 286 662'],['w1b','sase','w1 şasi noktası',''],['w2b','sase','w2 şasi noktası',''],['gb','sase','Gövde şasi noktası','']];
 const ICSEL=[['w1a','w1b'],['w2a','w2b'],['ga','gb']];
-const ARIZA=[...W.slice(0,8).map((w,i)=>({tip:'kablo',i,ad:w[2]+' kopuk'})),{tip:'bobin',ad:'Röle bobini yanık (86–85)'},{tip:'kontak',ad:'Röle kontağı yanık (30–87)'},{tip:'dugme',ad:'Buğu düğmesi bozuk'},{tip:'rez',ad:'Cam rezistansı kopuk'},{tip:'w',i:8,ad:'w1 şasi noktası oksitli'},{tip:'w',i:9,ad:'w2 şasi noktası oksitli'}];
+const ARIZA=[...W.slice(0,8).map((w,i)=>({tip:'kablo',i,ad:w[2]+' kopuk'})),{tip:'bobin',ad:'Röle bobini yanık (86–85)'},{tip:'kontak',ad:'Röle kontağı yanık (30–87)'},{tip:'dugme',ad:'DUGME bozuk'},{tip:'rez',ad:'YUK kopuk'},{tip:'w',i:8,ad:'w1 şasi noktası oksitli'},{tip:'w',i:9,ad:'w2 şasi noktası oksitli'}];
 const KADEME=[[0,'OFF'],[32,'20M','o',2e7],[58,'2M','o',2e6],[88,'200K','o',2e5],[112,'20K','o',2e4],[136,'2K','o',2000],[158,'200','o',200],[182,'•))','b'],[210,'10','a',10],[238,'600','v',600],[266,'200','v',200],[292,'20','v',20],[318,'2','v',2],[340,'200m','v',.2]];
+
+// Üç devre aynı bağlantı düzenini kullanır; yük, düğme ve yazılar değişir
+const DV={cam:{ad:'Arka cam',bas:'Arka cam buğu çözmüyor',yuk:'Cam rezistansı',dg:'Buğu düğmesi',r:1.2,iyi:'Cam ısınıyor, buğu çözülüyor!',kotu:'Cam hâlâ buğulu.',izle:'camı izle'},
+ korna:{ad:'Korna',bas:'Korna ötmüyor',yuk:'Korna',dg:'Korna düğmesi',r:3,iyi:'Düüüt! Korna ötüyor.',kotu:'Korna sessiz.',izle:'kornayı dinle'},
+ far:{ad:'Far',bas:'Farlar yanmıyor',yuk:'Far ampulü',dg:'Far düğmesi',r:2.4,iyi:'Farlar yanıyor!',kotu:'Farlar karanlık.',izle:'farlara bak'}};
+const adlar=(a,D)=>a.ad.replace('YUK',D.yuk).replace('DUGME',D.dg);
 
 // Devreyi çöz: dirençlerden düğüm gerilimleri
 function coz(kenar,sabit,akim){const ad=Object.keys(N),n=ad.length,I=Object.fromEntries(ad.map((a,i)=>[a,i])),A=ad.map(()=>new Array(n+1).fill(0));
@@ -18,13 +24,13 @@ function coz(kenar,sabit,akim){const ad=Object.keys(N),n=ad.length,I=Object.from
  return Object.fromEntries(ad.map((a,i)=>[a,A[i][n]/A[i][i]]))}
 
 export function devreAc(){
- let ariza,anahtar=0,dugme=0,role=0,kad=11,V={},liste=false,ses=null,yanlis=0,bitti=false;
- const P=[{r:'siyah',renk:'#22252a',jk:[535,731],x:82,y:626,yon:-1},{r:'kirmizi',renk:'#cf2a20',jk:[594,731],x:272,y:548,yon:1}];
- const kat=$('div','dv',document.body),ust=$('header','',kat),geri=$('button','',ust,'← Çık'),bas=$('strong','',ust,'Arka cam buğu çözmüyor'),govde=$('div','govde',kat),alt=$('div','alt',kat),msj=$('p','msj',alt),dug=$('div','bt',alt);
+ let D=DV.cam,ariza,anahtar=0,dugme=0,role=0,kad=11,V={},liste=false,ses=null,yanlis=0,bitti=false;
+ const P=[{r:'siyah',renk:'#22252a',jk:[535,731],x:82,y:626,yon:-1},{r:'kirmizi',renk:'#cf2a20',jk:[594,731],x:212,y:532,yon:1}];
+ const kat=$('div','dv',document.body),ust=$('header','',kat),geri=$('button','',ust,'← Çık'),bas=$('strong','',ust,D.bas),govde=$('div','govde',kat),alt=$('div','alt',kat),sek=$('div','bt sek',alt),msj=$('p','msj',alt),dug=$('div','bt',alt);
  const bip=(f,s=.09)=>{try{ses||=new (window.AudioContext||window.webkitAudioContext)();ses.resume();const o=ses.createOscillator(),g=ses.createGain();o.frequency.value=f;g.gain.value=.06;o.connect(g).connect(ses.destination);o.start();o.stop(ses.currentTime+s)}catch{}};
  const de=t=>msj.textContent=t;
  const kenarlar=()=>{const k=[],b=(t,i)=>ariza?.tip===t&&(i==null||ariza.i===i);W.forEach((w,i)=>{if(!(b('kablo',i)||b('w',i)))k.push([w[0],w[1],.02])});for(const [a,c] of ICSEL)k.push([a,c,.01]);
-  if(anahtar)k.push(['kb','ks',.02]);if(!b('bobin'))k.push(['r86','r85',80]);if(role&&!b('kontak'))k.push(['r30','r87',.02]);if(dugme&&!b('dugme'))k.push(['s1','s2',.02]);if(!b('rez'))k.push(['h1','h2',1.2]);return k};
+  if(anahtar)k.push(['kb','ks',.02]);if(!b('bobin'))k.push(['r86','r85',80]);if(role&&!b('kontak'))k.push(['r30','r87',.02]);if(dugme&&!b('dugme'))k.push(['s1','s2',.02]);if(!b('rez'))k.push(['h1','h2',D.r]);return k};
  const hesap=()=>{const es=role;role=0;V=coz(kenarlar(),[['bp',12.6],['bn',0]]);if(V.r86-V.r85>7&&ariza?.tip!=='bobin'){role=1;V=coz(kenarlar(),[['bp',12.6],['bn',0]])}if(es!==role)bip(role?180:140,.04)};
  const isiniyor=()=>V.h1-V.h2>8&&ariza?.tip!=='rez';
  // Ölçü aleti
@@ -43,8 +49,11 @@ export function devreAc(){
  let pan=0,ox=0,oy=0,H=765;const yan=()=>innerWidth>innerHeight;
  const bakis=()=>{if(!yan()){pan=ox=oy=0;H=765;svg.setAttribute('viewBox','0 0 664 765');return}const r=govde.getBoundingClientRect(),W=908;H=W*(r.height||innerHeight)/(r.width||innerWidth*.8);pan=Math.max(0,Math.min(Math.max(0,750-H),pan));ox=W-664;oy=pan+(H-426)/2-336;svg.setAttribute('viewBox',`0 ${pan} ${W} ${H}`)};
  const cizim=()=>{bakis();const sicak=isiniyor();let s=`<rect width="960" height="900" fill="#fff"/><g font-family="system-ui,sans-serif" fill="#111">`;
+  if(D===DV.cam){
   s+=`<path d="M96 56H352Q362 56 366 66L392 188Q394 202 380 202Q210 190 40 196Q26 196 30 184L84 66Q88 56 96 56Z" fill="#20252b"/><path d="M102 68H346L378 186Q210 176 46 182Z" fill="${sicak?'#eef7ff':'#b9c2c9'}"/>`;
   for(let i=0;i<7;i++){const y=82+i*14,d=i*7;s+=L(`M${97-d} ${y}H${350+d*.27+i*1.6}`,sicak?'#ff7a1a':'#c9925a',sicak?3:1.8)}
+  }else if(D===DV.korna){s+=`<path d="M150 96h50l78-44v122l-78-44h-50Z" fill="#3a4046" stroke="#16191c" stroke-width="3"/><ellipse cx="278" cy="113" rx="16" ry="61" fill="#6d757d" stroke="#16191c" stroke-width="3"/><rect x="132" y="92" width="22" height="42" rx="6" fill="#23262b"/>`+L('M165 134Q196 170 196 207M180 134Q210 170 210 207');if(sicak)for(let i=0;i<3;i++)s+=L(`M${312+i*16} ${80-i*9}q${18+i*4} ${33+i*9} 0 ${66+i*18}`,'#e8821a',5)
+  }else{for(const x of [110,290]){if(sicak)s+=`<circle cx="${x}" cy="108" r="66" fill="#ffe27a" opacity=".45"/>`;s+=`<circle cx="${x}" cy="108" r="46" fill="#c3c9ce" stroke="#4d5258" stroke-width="5"/><circle cx="${x}" cy="108" r="33" fill="${sicak?'#fff6b0':'#8f9aa3'}"/>`+L(`M${x-11} 116l6-18 6 18 6-18 6 18`,sicak?'#ff8a00':'#4d5258',2.5)}s+=L('M110 154Q150 185 196 207M290 154Q250 185 210 207')}
   s+=T(182,226,'1')+T(229,226,'2');
   // kablo demeti
   s+=L('M0 243H170Q196 243 196 270V580','#17191c',17)+L('M0 243H170Q196 243 196 270V580','#4a4f55',2,'stroke-dasharray="14 11"');
@@ -59,7 +68,7 @@ export function devreAc(){
   // akü
   s+=`<rect x="94" y="592" width="150" height="120" rx="6" fill="#8d9296"/><rect x="94" y="592" width="150" height="24" rx="6" fill="#a9aeb2"/><rect x="100" y="576" width="24" height="18" rx="3" fill="#6d7276"/><rect x="216" y="576" width="24" height="18" rx="3" fill="#6d7276"/>`+L('M110 635V700M135 635V700M160 635V700M185 635V700M210 635V700','#7b8084',4)+T(116,632,'+',22,'fill="#a11"')+T(224,632,'−',22);
   // buğu düğmesi
-  s+=`<g data-t="dugme" style="cursor:pointer"><rect x="277" y="385" width="72" height="142" rx="8" fill="#41464b"/><rect x="293" y="405" width="40" height="34" rx="4" fill="${dugme?'#ffb21a':'#5b4a22'}"/>${L('M303 432q-5-6 0-11t0-11M313 432q-5-6 0-11t0-11M323 432q-5-6 0-11t0-11',dugme?'#3a2500':'#e8a11a',2.5)}${Array.from({length:8},(_,i)=>`<circle cx="${292+(i%4)*14}" cy="${492+(i>3)*16}" r="3.5" fill="#1d2024"/>`).join('')}</g>`+T(272,375,'1',16)+T(348,375,'2',16);
+  s+=`<g data-t="dugme" style="cursor:pointer"><rect x="277" y="385" width="72" height="142" rx="8" fill="#41464b"/><rect x="293" y="405" width="40" height="34" rx="4" fill="${dugme?'#ffb21a':'#5b4a22'}"/>${D===DV.cam?L('M303 432q-5-6 0-11t0-11M313 432q-5-6 0-11t0-11M323 432q-5-6 0-11t0-11',dugme?'#3a2500':'#e8a11a',2.5):D===DV.korna?`<path d="M301 417h7l10-7v24l-10-7h-7Z" fill="${dugme?'#3a2500':'#e8a11a'}"/>`:`<path d="M309 410q16 12 0 24Z" fill="${dugme?'#3a2500':'#e8a11a'}"/>`+L('M300 414h5M299 422h6M300 430h5',dugme?'#3a2500':'#e8a11a',2.5)}${Array.from({length:8},(_,i)=>`<circle cx="${292+(i%4)*14}" cy="${492+(i>3)*16}" r="3.5" fill="#1d2024"/>`).join('')}</g>`+T(272,375,'1',16)+T(348,375,'2',16);
   // şema
   s+=L('M408 30H444M468 30H610M408 303H610')+L(`M444 30L${anahtar?'468 30':'466 18'}`)+T(414,22,'+',26,'font-weight="700"')+T(413,328,'−',24,'font-weight="700"')+L('M453 54a8 8 0 1 0 .1 0M453 54V44h7')+T(453,88,'');
   s+=L(`M515 30V68M488 68H543V92H488ZM505 68L526 92M515 92V200M515 230V303M570 30V63M570 98V185M570 235V303`)+L(`M570 98L${role?'570 63':'554 64'}`)+L('M543 80H552M556 80H561','#111',1.4);
@@ -80,11 +89,13 @@ export function devreAc(){
  let son='';const ekran=()=>{if(msj.textContent.startsWith('Gerilim varken')||msj.textContent.startsWith('Ampermetre'))msj.textContent='Probları sürükle, multimetreyle ölç.';const l=svg.querySelector('[data-lcd]'),o=oku();l.textContent=o;const iz=P.map(p=>p.pin).join()+o;if(iz!==son){son=iz;if(KADEME[kad][2]==='b'&&o&&o!=='1 .')bip(2200,.35)}};
  const yenile=()=>{hesap();cizim();butonlar()};
  const butonlar=()=>{dug.replaceChildren();const b=(t,f,c)=>{const x=$('button',c||'',dug,t);x.onclick=f};
-  if(liste){for(const a of ARIZA)b(a.ad,()=>{if(a===ariza){bitti=true;liste=false;ariza=null;bip(880,.2);setTimeout(()=>bip(1320,.25),180);hesap();de(`Doğru bildin, onarıldı! ${'★'.repeat(Math.max(1,3-yanlis))}  Kontağı aç, düğmeye bas, camı izle.`);cizim();butonlar()}else{yanlis++;bip(200,.3);de('Yanlış: '+a.ad+' sağlam. Bir daha ölç.');liste=false;butonlar()}},'sec');b('Vazgeç',()=>{liste=false;butonlar()});return}
-  b(anahtar?'Kontağı kapat':'Kontağı aç',()=>cevir('anahtar'));b(dugme?'Düğmeyi bırak':'Buğu düğmesine bas',()=>cevir('dugme'));
+  if(liste){for(const a of ARIZA)b(adlar(a,D),()=>{if(a===ariza){bitti=true;liste=false;ariza=null;bip(880,.2);setTimeout(()=>bip(1320,.25),180);hesap();de(`Doğru bildin, onarıldı! ${'★'.repeat(Math.max(1,3-yanlis))} Toplam ${say()} arıza çözdün. Kontağı aç, düğmeye bas, ${D.izle}.`);cizim();butonlar()}else{yanlis++;bip(200,.3);de('Yanlış: '+adlar(a,D)+' sağlam. Bir daha ölç.');liste=false;butonlar()}},'sec');b('Vazgeç',()=>{liste=false;butonlar()});return}
+  b(anahtar?'Kontağı kapat':'Kontağı aç',()=>cevir('anahtar'));b(dugme?'Düğmeyi bırak':D.dg+'ne bas',()=>cevir('dugme'));
   if(bitti)b('Yeni arıza',yeni,'ana');else b('Arızayı söyle',()=>{liste=true;butonlar()},'ana')};
- const cevir=k=>{if(k==='anahtar')anahtar^=1;else dugme^=1;bip(600,.03);hesap();if(!bitti)de(anahtar&&dugme?(isiniyor()?'Cam ısınıyor.':'Cam hâlâ buğulu. Ölçerek arızayı bul.'):'Probları sürükle, multimetreyle ölç.');else if(isiniyor())de('Cam ısınıyor, buğu çözülüyor!');cizim();butonlar()};
- const yeni=()=>{ariza=ARIZA[Math.random()*ARIZA.length|0];anahtar=dugme=role=yanlis=0;bitti=liste=false;de('Müşteri: "Arka cam buğu çözmüyor." Kontağı aç, düğmeye bas, ölç.');yenile()};
+ const cevir=k=>{if(k==='anahtar')anahtar^=1;else dugme^=1;bip(600,.03);hesap();if(!bitti)de(anahtar&&dugme?(isiniyor()?D.iyi:D.kotu+' Ölçerek arızayı bul.'):'Probları sürükle, multimetreyle ölç.');else if(isiniyor())de(D.iyi);if(D===DV.korna&&isiniyor())bip(392,.5);cizim();butonlar()};
+ const yeni=()=>{ariza=ARIZA[Math.random()*ARIZA.length|0];anahtar=dugme=role=yanlis=0;bitti=liste=false;bas.textContent=D.bas;de(`Müşteri: "${D.bas}." Kontağı aç, düğmeye bas, ölç.`);yenile()};
+ const say=()=>{let n=1;try{n=+(localStorage.getItem('dv-cozulen')||0)+1;localStorage.setItem('dv-cozulen',n)}catch{}return n};
+ const sekme=()=>{sek.replaceChildren();for(const d of Object.values(DV)){const b=$('button',d===D?'sec2':'',sek,d.ad);b.onclick=()=>{D=d;sekme();yeni()}}};sekme();
  // Dokunma
  const nok=e=>{const m=svg.getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[p.x,p.y]};
  let tut=null;
@@ -96,6 +107,6 @@ export function devreAc(){
  const birak=()=>{if(tut?.topuz&&!tut.oyna){kad=(kad+1)%KADEME.length;bip(900,.015);cizim()}tut=null};svg.addEventListener('pointerup',birak);svg.addEventListener('pointercancel',()=>tut=null);
  const boyut=()=>cizim();addEventListener('resize',boyut);
  geri.onclick=()=>{removeEventListener('resize',boyut);kat.remove();ses?.close()};
- window.__dv={ARIZA,N,sec:i=>{ariza=ARIZA[i];anahtar=dugme=1;bitti=false;yenile()},V:()=>({...V}),oku:(c,r,k)=>{P[0].pin=c;P[1].pin=r;kad=k;cizim();return oku()},durum:(a,d)=>{anahtar=a;dugme=d;yenile()},isi:()=>isiniyor(),ariza:()=>ARIZA.indexOf(ariza),ekranNokta:k=>{const p=new DOMPoint(...N[k]).matrixTransform(svg.getScreenCTM());return[p.x,p.y]}};
+ window.__dv={devre:k=>{D=DV[k];sekme();yeni()},ARIZA,N,sec:i=>{ariza=ARIZA[i];anahtar=dugme=1;bitti=false;yenile()},V:()=>({...V}),oku:(c,r,k)=>{P[0].pin=c;P[1].pin=r;kad=k;cizim();return oku()},durum:(a,d)=>{anahtar=a;dugme=d;yenile()},isi:()=>isiniyor(),ariza:()=>ARIZA.indexOf(ariza),ekranNokta:k=>{const p=new DOMPoint(...N[k]).matrixTransform(svg.getScreenCTM());return[p.x,p.y]}};
  yeni()}
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-devre]'))devreAc()});
