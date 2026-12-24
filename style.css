@@ -129,3 +129,5 @@ body.ust #hud>:not(#msg){visibility:hidden}body.ust{touch-action:none}
 @media(orientation:landscape){.oto .grup{left:auto;transform:none;bottom:auto;right:calc(60px + var(--r));top:calc(8px + var(--t));flex-direction:column}}
 @media(orientation:portrait){.oto .cubuk{bottom:calc(52px + var(--b))}body.ust #msg{bottom:calc(215px + var(--b))}}
 .oto .et{z-index:12}.oto .grup{z-index:12}.oto .cubuk{z-index:12}.oto .zum{z-index:12}
+@media(orientation:landscape){.oto .mm,.oto .skop{scale:.78;transform-origin:top left}.oto .grup button{padding:5px 8px}}
+@media(orientation:portrait){.oto .grup{bottom:calc(172px + var(--b))}}
