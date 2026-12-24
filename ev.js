@@ -1,5 +1,5 @@
 import {KAM} from './kit.js';// Ev: beş oda, eşyalar, priz, anahtar, avize ve pano. Her odanın ışığı kendi malzemesinden ayarlanır
-import * as THREE from 'three';
+import * as THREE from 'three';import {alet} from './aletler.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 const MS=o=>new THREE.MeshStandardMaterial({roughness:.72,metalness:0,...o}),golge=(k,...yok)=>k.traverse(o=>{if(o.isMesh&&o.material.isMeshStandardMaterial){o.receiveShadow=true;o.castShadow=!yok.includes(o)}});
@@ -86,9 +86,13 @@ export function atolyeKur(sahne,st,firma,kutuN,logo,sr={},cb=0,gr={},boya0=0xfff
  s(.26,.24,.07,1.4,.48,1.35,0x23343f);s(.03,.03,.4,1.4,.25,1.35,0x5a6266);s(.25,.27,.04,1.4,.05,1.35,0x23343f);k(.44,.42,.06,1.4,.85,1.58,0x23343f,.03);kp(1.15,1.15,1.65,1.65);
  // Tezgâh ve alet panosu
  k(.8,.08,2.2,.42,.88,3.4,0x9a6a3e,.015);for(const q of [2.45,4.35])for(const x of [.12,.72])k(.08,.84,.08,x,.42,q,0x3b4246);k(.7,.04,2,.42,.25,3.4,0x6f5a3c);kp(0,2.25,.85,4.55);k(.03,.9,1.9,.02,1.65,3.4,0xc9a56e,.01);
- for(let i=0;i<5;i++){const q=2.65+i*.36,c=[0xcf3f2e,0xf5b921,0x2f6fc0,0x3d9a45,0xcf3f2e][i];s(.02,.026,.15,.07,1.82,q,c);s(.007,.007,.2,.07,1.65,q,0xb4bbbd)}k(.24,.2,.3,.45,1.02,2.75,0xcf3f2e,.03);k(.2,.24,.12,.35,1.04,4.1,0xf5b921,.02);s(.1,.12,.24,.22,1.04,3.72,0xdfe4e6);s(.04,.04,.04,.22,1.18,3.72,0x23282b);k(.42,.012,.62,.55,.927,3.38,0x2f7a5a,.005);
+ k(.42,.012,.62,.55,.927,3.38,0x2f7a5a,.005);
  k(.1,.05,.2,.55,.96,3.38,0x2b3338,.024);for(const q of [-.1,.1])k(.15,.045,.075,.6,.955,3.38+q,0x2b3338,.022);for(const q of [-.045,.045])s(.018,.018,.03,.57,.995,3.38+q,0x59646a);s(.01,.01,.008,.51,.988,3.3,0xcf3f2e);s(.01,.01,.008,.51,.988,3.46,0x3d9a45);
- k(.14,.12,.13,.25,.98,3.05,0x2f6fc0,.015);s(.045,.06,.09,.42,.965,3.02,0x59646a);s(.012,.016,.2,.44,1.07,3.02,0xcf3f2e,0,-.5);k(.09,.035,.16,.62,.94,3.86,0xf5b921,.014);k(.06,.01,.07,.62,.96,3.82,0xc5d6bd,.003);
+ k(.62,.74,.6,.34,.37,1.6,0x3b4246,.02);k(.66,.04,.64,.34,.76,1.6,0x6f5a3c,.012);kp(0,1.26,.68,1.94);
+ // Gerçek aletler: panoda anahtar ve tornavidalar, tezgâhta çanta, ölçü aleti ve matkap, yanında sütun matkap
+ alet(kok,'torna',.23,.06,1.6,2.62);alet(kok,'ahsap',.27,.06,1.57,2.82);alet(kok,'torna',.19,.06,1.63,3.0);
+ alet(kok,'cirCir',.27,.06,1.57,3.3,PI/2);alet(kok,'ayarli',.28,.06,1.56,3.55,PI/2);alet(kok,'boru',.42,.06,1.45,3.82,PI/2);alet(kok,'ayarli',.21,.06,1.62,4.08,PI/2);
+ alet(kok,'canta',.46,.36,.92,2.72,PI/2);alet(kok,'olcu',.24,.3,.92,3.16,PI/2);alet(kok,'matkap',.27,.36,.92,4.08,2.3);alet(kok,'sutun',1.02,.34,.78,1.6,PI/2);
  // Raf ve kutular
  for(const q of [.55,1.15,1.75])k(1.9,.04,.45,4.5,q,.25,0x8b9497,.006);for(const x of [3.55,5.45])for(const q of [.05,.45])k(.04,2,.04,x,1,q,0x5a6266,.006);kp(3.45,0,5.55,.55);Object.values(st).slice(0,6).forEach((n,i)=>{for(let j=0;j<Math.min(3,n);j++)k(.26,.17,.3,3.78+(i%3)*.63+(j%2)*.28,.665+(i/3|0)*.6+(j>1?.18:0),.25,[0xc49a62,0xb98c55,0xd0a870][(i+j)%3],.01)});for(const x of [3.9,4.5,5.1]){const g=new THREE.TorusGeometry(.13,.05,10,24);g.translate(x,1.95,.25);boya(g,[0xd8641f,0x2f6fc0,0x3d9a45][Math.round((x-3.9)/.6)])}
  // Eve açılan kırmızı kapı
