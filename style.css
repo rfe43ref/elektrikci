@@ -143,3 +143,12 @@ body.ust #hud>:not(#msg){visibility:hidden}body.ust{touch-action:none}
 .oto .mm{background:#c98a10;border:3px solid #3a2a08;color:#fff}.oto .mm .ekr{background:#b9c6b0;color:#11150f;border:4px solid #777}.oto .mm .kad{background:#1b1e22;color:#ffd23a}.oto .mm .kad::before{content:'';display:inline-block;width:22px;height:22px;margin-right:8px;vertical-align:-6px;border-radius:50%;background:linear-gradient(#fff,#fff) center 2px/3px 9px no-repeat,#8c9197}
 .oto .mm::before{content:'MULTIMETER';display:block;font:700 10px system-ui,sans-serif;letter-spacing:1px;margin:0 0 3px}
 .dv .sek button{flex:1;min-height:44px;font-size:13px;padding:4px}.dv .sek .sec2{background:#b3141c;color:#fff}@media(orientation:landscape){.dv .sek{gap:3px}.dv .sek button{flex-basis:30%;font-size:12px;padding:2px}}
+
+/* Araba ekranı: mesaj motoru ve ölçüm noktalarını kapatmasın */
+@media(orientation:portrait){body.ust #msg{top:auto;bottom:calc(103px + var(--b));font-size:13px;max-width:88vw;padding:8px 12px;pointer-events:none}}
+@media(orientation:landscape){body.ust #msg{top:calc(58px + var(--t));bottom:auto;left:44%;max-width:270px;pointer-events:none}}
+/* Basınca düğme çöker */
+.oto button:not(.pin):not(.et),.dv button{transition:scale .09s ease-out,filter .09s}
+.oto button:not(.pin):not(.et):active,.dv button:active{scale:.94;filter:brightness(1.25)}
+@media(prefers-reduced-motion:reduce){.oto button,.dv button{transition:none}.oto button:active,.dv button:active{scale:1!important}}
+@media(orientation:portrait){.oto .et.far{left:auto!important;top:calc(112px + var(--t))!important;right:calc(8px + var(--r));transform:none}}

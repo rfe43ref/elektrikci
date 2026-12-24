@@ -34,6 +34,7 @@ export function oto(sahne,c,kur,zemin){const E=kur(sahne,'Oto servis',[0,0,10,9]
   parca(...yer(543,.985,52),yap().k(.05,.04,.035,0,-.015,0,0xe0c21f,.008).k(.008,.012,.02,-.012,.01,0,0xc4cacc,.001).k(.008,.012,.02,.012,.01,0,0xc4cacc,.001).m({roughness:.4})),
   parca(...yer(556,.965,172),yap().k(.065,.06,.075,0,0,0,0x23282b,.012).k(.04,.004,.05,0,.033,0,0xf4f5f4,.001).m({roughness:.4}))];
  const kablo=(pts,renk,r=.016)=>{const C=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p))),m=new THREE.Mesh(new THREE.TubeGeometry(C,30,r,8),MS({color:renk,roughness:.45}));m.C=C;kok.add(m);return m};
+ BL.model(ak=>{const p=P[0];p.geometry.dispose();p.geometry=new THREE.BufferGeometry();p.add(ak)});
  const kb=BL.boru([[522,305,.96],[486,322,.99],[450,300,.93],[418,268,.86]],9,0xc2342a,.4);P.push(kb);kb.y0=0;
  BL.boru([[532,262,.99],[505,230,1.0],[508,140,.99],[530,70,.98]],5,0xc2342a,.4);BL.boru([[548,62,.99],[580,100,1.0],[574,150,.99],[558,172,.98]],4,0xc2342a,.4);BL.boru([[642,268,.99],[672,240,.99],[684,180,.95],[672,112,.96]],7,0x14171a,.45);
  const fan=new THREE.Group();for(let i=0;i<6;i++){const k=yap().k(.055,.17,.012,0,.09,0,0x2b3338,.005).m();k.rotation.z=i*PI/3;fan.add(k)}fan.position.set(5,.64,4.82);kok.add(fan);
@@ -99,6 +100,7 @@ function ustGorunum(E,c,nok,d){const kat=document.createElement('div');kat.class
  const pan=el('div','pan'),bar=el('div','cubuk'),menu=el('nav','cek'),ham=el('button','ham','Aletler'),zum=el('div','zum'),ing=el('button','ing');ing.innerHTML=ANAHTAR;ing.setAttribute('aria-label','Onarım düğmeleri');
  let ipm='',ohm=false,sec=null,son='',psn='',okuma='',bekle=0,alet='mm',cek=false,onar=true,yak=.76,ilk=true,iz0=[];const v=new THREE.Vector3(),iz=(x,y,z)=>{v.set(x,y,z).project(c.cam);return[(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]};
  const tazele=()=>{son='';psn='';ciz()};
+ for(const q of [menu,ham,zum,ing])q.addEventListener('click',e=>{if(e.target.closest('button'))c.Z.klik()});
  kad.onclick=()=>{ohm=!ohm;kad.textContent=ohm?'Direnç (Ω)':'DC volt (V)';c.Z.tik();ciz()};
  for(const [k,i,t] of [['gos','guc','Gösterge paneli'],['kod','simsek','Arıza tespit cihazı'],['mm','olcu','Multimetre'],['osi','ayar','Osiloskop'],['sema','simsek','Devre şeması'],['is','klasor','İş emri'],['yuru','evim','Yürüyerek bak']]){const b=el('button','','',menu);b.dataset.al=k;b.innerHTML=(IK[i]||'')+`<span>${t}</span>`;b.onclick=()=>{cek=false;c.Z.tik();if(k==='yuru')gec(false);else alet=k;tazele()}}
  ham.onclick=()=>{cek=!cek;c.Z.tik();ciz()};ing.onclick=()=>{onar=!onar;c.Z.tik();ciz()};
@@ -108,7 +110,7 @@ function ustGorunum(E,c,nok,d){const kat=document.createElement('div');kat.class
  const nk=d.par;
  const sc=q=>{sec=q;onar=true;c.Z.tik();ciz()};
  const pin=nk.map((q,i)=>{const b=el('button','pin');el('span','',AD[i],b);b.setAttribute('aria-label',AD[i]);b.onclick=()=>{if(i!==5)sc(q)};return{q,b,x:0,y:0}});
- const far=nok.find(q=>q.t==='far'),fb=el('button','et','Far ampulü');fb.onclick=()=>sc(far);
+ const far=nok.find(q=>q.t==='far'),fb=el('button','et far','Far ampulü');fb.onclick=()=>sc(far);
  const P=['kirmizi','siyah'].map(r=>{const b=el('div','prob '+r),yol=document.createElementNS(NS,'path');b.setAttribute('role','img');b.setAttribute('aria-label',r==='kirmizi'?'Kırmızı prob':'Siyah prob');svg.append(yol);const p={b,yol,pin:null,x:null,y:0,tut:null};
   b.onpointerdown=e=>{e.preventDefault();p.tut=[e.clientX-p.x,e.clientY-p.y];try{b.setPointerCapture(e.pointerId)}catch{}};
   b.onpointermove=e=>{if(!p.tut)return;p.x=Math.max(14,Math.min(innerWidth-14,e.clientX-p.tut[0]));p.y=Math.max(8,Math.min(innerHeight-70,e.clientY-p.tut[1]));let en=36,h=null;pin.forEach((q,i)=>{const u=Math.hypot(q.x-p.x,q.y-p.y);if(u<en&&q.g&&P.every(o=>o===p||o.pin!==i)){en=u;h=i}});if(h!==p.pin){p.pin=h;if(h!=null){c.Z.tak();if(r==='kirmizi'&&h!==5){sec=pin[h].q;onar=true}}}ciz()};

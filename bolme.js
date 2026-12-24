@@ -1,5 +1,5 @@
 // Motor bölmesi: tepeden bakınca dolu dolu görünen, tamamı 3D parçalar
-import * as THREE from 'three';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';import {yap,MS,PI,tuval} from './kit.js';
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {MODEL} from './model.js';import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';import {yap,MS,PI,tuval} from './kit.js';
 // Düzen 700x369'luk bir çizim üzerinde tarif edilir
 const S=1.56/700,X=u=>5+(u-350)*S,Z=v=>4.36+(v-185)*S,L=n=>n*S;
 export const yer=(u,y,v)=>[X(u),y,Z(v)];
@@ -41,7 +41,8 @@ export function bolme(kok,boya){
  // yakıt rayı
  boru([[150,258,.945],[260,256,.955],[405,258,.945]],6,0x9aa2a6,.3);boru([[170,318,.93],[300,322,.94],[420,312,.93],[455,276,.9]],5,0xc9cfd1,.25);
  // yanık sigortalar, kutular
- kut(pl,543,54,74,86,.88,.09,0x15181b,7);for(let s=0;s<3;s++)for(let i=0;i<7;i++){kut(pl,520+s*23,24+i*9,16,6,.94,.035,[0xd23b30,0x2f7fd0,0xf0c01c,0x2f9a58,0xe07820][(s*3+i)%5],1)}
+ const sg=yap();kut(sg,543,54,74,86,.88,.09,0x15181b,7);for(let s=0;s<3;s++)for(let i=0;i<7;i++){kut(sg,520+s*23,24+i*9,16,6,.94,.035,[0xd23b30,0x2f7fd0,0xf0c01c,0x2f9a58,0xe07820][(s*3+i)%5],1)}
+ const sigK=sg.m({roughness:.45});kok.add(sigK);
  for(let s=0;s<3;s++){kut(pl,518+s*25,106,20,24,.89,.07,0x23282d,3);for(let i=0;i<3;i++)kut(al,513+s*25+i*5,106,2,12,.93,.012,0xc9a14c,0)}
  kut(pl,483,122,34,26,.9,.06,0x1b1f22,4);kut(pl,556,172,30,44,.92,.07,0x23282d,5);
  // kablo demetleri ve soketler
@@ -61,11 +62,21 @@ export function bolme(kok,boya){
  k2(bs,284,128,252,12,.975,.03,0x1b1f22,4);
  [184,244,303,361].forEach((u,i)=>{s2(kp,u,170,23,.962,.02,0x8d9599);k2(bs,u,168,36,54,1.0,.06,0x17191c,9,-.55);s2(bs,u+10,152,13,1.01,.06,0x23282d);k2(bs,u+14,146,18,14,1.035,.028,[0x8a5ad0,0x2f9a58,0xc2342a,0x2f7fd0][i],3,-.55);s2(bs,u-6,178,7,1.035,.012,0x8b9497)});
  s2(kp,397,218,17,.975,.05,0xc99a2e);s2(kp,397,218,9,1.01,.025,0xf0c85a);
- motor.add(kp.m({roughness:.42,metalness:.45}),bs.m({roughness:.45}));
+ const eski=[kp.m({roughness:.42,metalness:.45}),bs.m({roughness:.45})];motor.add(...eski);
  [184,244,303,361].forEach((u,i)=>{const C=new THREE.CatmullRomCurve3([[u+14,146,1.04],[u+22,126,1.02],[u+34,118,.99]].map(([a,b,y])=>new THREE.Vector3(X(a)-O.x,y-O.y,Z(b)-O.z)));const m=new THREE.Mesh(new THREE.TubeGeometry(C,16,L(4),7),MS({color:0x101214,roughness:.5}));motor.add(m)});
  motor.position.copy(O);kok.add(motor);
  // Sabit boruları tek parçada birleştir: telefon daha az yorulur
  const gr=new Map();for(const m of [...kok.children])if(!once.has(m)&&m.isMesh&&!m.material.map&&!m.material.vertexColors&&m!==kub&&m!==km){const a=m.material,k=a.color.getHex()+'/'+a.roughness+'/'+a.metalness;if(!gr.has(k))gr.set(k,[]);gr.get(k).push(m)}
  for(const L2 of gr.values()){const g=mergeGeometries(L2.map(m=>{m.updateMatrix();return m.geometry.clone().applyMatrix4(m.matrix)})),m=new THREE.Mesh(g,L2[0].material);m.castShadow=m.receiveShadow=true;for(const x of L2){x.removeFromParent();x.geometry.dispose();if(x.material!==m.material)x.material.dispose()}kok.add(m)}
- const isik=new THREE.PointLight(0xfff4e4,3.2,3.6,1.3);isik.position.set(4.7,1.9,4.55);kok.add(isik);
- return{motor,yazi,boru,kut,sil}}
+ const isik=new THREE.PointLight(0xfff4e4,1.5,3.6,1.3);isik.position.set(4.7,1.9,4.55);kok.add(isik);
+ // Ayrıntılı modeller: yüklenince basit şekillerin yerini alır
+ const sonra=[];const model=fn=>sonra.push(fn);
+ new GLTFLoader().parse(Uint8Array.from(atob(MODEL),c=>c.charCodeAt(0)).buffer,'',g=>{const al=ad=>{const o=g.scene.getObjectByName(ad);o.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true}});return o};
+  const at=m=>{m.removeFromParent();m.geometry.dispose();m.material.dispose()};
+  const mt=al('motor');mt.position.set(0,0,0);motor.add(mt);eski.forEach(at);
+  const sk=al('sigorta');sk.position.set(X(543),.9,Z(54));kok.add(sk);at(sigK);
+  const ak=al('aku');ak.position.set(0,0,0);sonra.forEach(f=>f(ak));golge()},e=>console.warn('model',e));
+ // Yandan gelen lamba: parçalar gölge yapınca derinlik ortaya çıkar
+ const golge=()=>{const r=window.K?.rn;if(r)r.shadowMap.needsUpdate=true};
+ const sp=new THREE.SpotLight(0xfff2de,7,5,.62,.55,1.1);sp.position.set(3.9,2.35,3.55);sp.target.position.set(5.1,.85,4.45);sp.castShadow=true;sp.shadow.mapSize.set(1024,1024);sp.shadow.camera.near=.6;sp.shadow.camera.far=4;sp.shadow.bias=-.0008;sp.shadow.normalBias=.012;kok.add(sp,sp.target);golge();
+ return{motor,yazi,boru,kut,sil,model,golge}}
