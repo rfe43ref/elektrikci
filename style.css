@@ -131,3 +131,7 @@ body.ust #hud>:not(#msg){visibility:hidden}body.ust{touch-action:none}
 .oto .et{z-index:12}.oto .grup{z-index:12}.oto .cubuk{z-index:12}.oto .zum{z-index:12}
 @media(orientation:landscape){.oto .mm,.oto .skop{scale:.78;transform-origin:top left}.oto .grup button{padding:5px 8px}}
 @media(orientation:portrait){.oto .grup{bottom:calc(172px + var(--b))}}
+
+.oto .sm{margin:6px 0}.oto .gsec{display:flex;flex-wrap:wrap;gap:4px}.oto .gsec button{font-size:12px;padding:5px 8px;background:#e5e9ea;color:#1d2a33;border:0;border-radius:8px;min-height:36px}.oto .gsec button.sec{background:#f5b921}
+@media(orientation:landscape){body.ust #msg{top:auto;bottom:calc(52px + var(--b));left:40%;max-width:300px;font-size:13px}}
+.oto .sm svg{position:static;width:100%;height:auto;display:block;overflow:hidden}@media(orientation:landscape){.oto .sm svg{max-height:210px}}
