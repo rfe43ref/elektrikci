@@ -122,3 +122,10 @@ body.ust #hud>:not(#msg){visibility:hidden}body.ust{touch-action:none}
 .oto .pan .anahtar{width:100%;background:#cf3f2e;margin-top:6px}
 @media(orientation:landscape){.oto .cubuk{left:auto;right:calc(8px + var(--r));bottom:calc(8px + var(--b));width:160px;flex-direction:column;padding:0}}
 @media(orientation:portrait){.oto .mm{width:210px}body.ust #msg{bottom:calc(170px + var(--b))}}
+
+.oto .grup{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(112px + var(--b));display:flex;gap:4px;white-space:nowrap}.oto .grup button{font-size:13px;padding:6px 10px}.oto .grup button.sec{background:#f5b921;color:#1d2a33}
+.oto .gost{display:flex;gap:8px;margin:8px 0}.oto .gost div{flex:1;background:#14181e;color:#38bdf8;border-radius:8px;text-align:center;padding:6px}.oto .gost small{display:block;color:#9fb0bd;font-size:11px}.oto .gost strong{font:800 24px ui-monospace,monospace}
+.oto .mil{background:#e5e9ea;border-radius:8px;padding:6px 10px;color:#6b777d;font-weight:700}.oto .mil.on{background:#7a3d0c;color:#ffc53a}.oto .kod{font:800 17px ui-monospace,monospace;background:#14181e;color:#fbbf24;border-radius:8px;padding:8px}
+@media(orientation:landscape){.oto .grup{left:auto;transform:none;bottom:auto;right:calc(60px + var(--r));top:calc(8px + var(--t));flex-direction:column}}
+@media(orientation:portrait){.oto .cubuk{bottom:calc(52px + var(--b))}body.ust #msg{bottom:calc(215px + var(--b))}}
+.oto .et{z-index:12}.oto .grup{z-index:12}.oto .cubuk{z-index:12}.oto .zum{z-index:12}
