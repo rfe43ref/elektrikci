@@ -39,7 +39,10 @@ export function devreAc(){
  const T=(x,y,t,b=15,ek='')=>`<text x="${x}" y="${y}" font-size="${b}" text-anchor="middle" ${ek}>${t}</text>`;
  const L=(d,r='#111',k=1.8,ek='')=>`<path d="${d}" fill="none" stroke="${r}" stroke-width="${k}" ${ek}/>`;
  const baglac=(x,y)=>`<rect x="${x+12}" y="${y-13}" width="28" height="26" rx="4" fill="#1479e0"/><rect x="${x+16}" y="${y-13}" width="6" height="26" fill="#5fb0ff"/><ellipse cx="${x+49}" cy="${y}" rx="13" ry="13" fill="#5b5f57"/><circle cx="${x+52}" cy="${y-3}" r="5" fill="#8b9086"/>`;
- const cizim=()=>{const sicak=isiniyor();let s=`<rect width="664" height="765" fill="#fff"/><g font-family="system-ui,sans-serif" fill="#111">`;
+ // Yan ekranda devre büyük çizilir, ölçü aleti sağda sabit kalır, devre yukarı aşağı kayar
+ let pan=0,ox=0,oy=0,H=765;const yan=()=>innerWidth>innerHeight;
+ const bakis=()=>{if(!yan()){pan=ox=oy=0;H=765;svg.setAttribute('viewBox','0 0 664 765');return}const r=govde.getBoundingClientRect(),W=908;H=W*(r.height||innerHeight)/(r.width||innerWidth*.8);pan=Math.max(0,Math.min(Math.max(0,750-H),pan));ox=W-664;oy=pan+(H-426)/2-336;svg.setAttribute('viewBox',`0 ${pan} ${W} ${H}`)};
+ const cizim=()=>{bakis();const sicak=isiniyor();let s=`<rect width="960" height="900" fill="#fff"/><g font-family="system-ui,sans-serif" fill="#111">`;
   s+=`<path d="M96 56H352Q362 56 366 66L392 188Q394 202 380 202Q210 190 40 196Q26 196 30 184L84 66Q88 56 96 56Z" fill="#20252b"/><path d="M102 68H346L378 186Q210 176 46 182Z" fill="${sicak?'#eef7ff':'#b9c2c9'}"/>`;
   for(let i=0;i<7;i++){const y=82+i*14,d=i*7;s+=L(`M${97-d} ${y}H${350+d*.27+i*1.6}`,sicak?'#ff7a1a':'#c9925a',sicak?3:1.8)}
   s+=T(182,226,'1')+T(229,226,'2');
@@ -63,14 +66,16 @@ export function devreAc(){
   s+=L(`M515 230L${dugme?'515 200':'500 202'}`)+L('M482 210V224M482 217H506')+`<path d="M484 217l10-6v12z"/>`+L('M560 185H585V198H555V210H585V222H555V235H570');
   s+=T(538,55,'86')+T(538,113,'85')+T(606,55,'30')+T(606,113,'87')+T(534,190,'1')+T(534,250,'2')+T(608,190,'1')+T(608,250,'2')+T(512,326,'w1')+T(575,326,'w2');
   // multimetre
+  s+=`<g transform="translate(${ox} ${oy})">`;
   s+=`<rect x="420" y="336" width="236" height="426" rx="18" fill="#c98a10" stroke="#3a2a08" stroke-width="3"/><rect x="432" y="360" width="212" height="398" rx="10" fill="#1b1e22"/>`+T(478,380,'MULTIMETER',12,'fill="#fff" font-weight="700"')+`<path d="M566 372h16l-8 13z" fill="#fff"/><rect x="458" y="390" width="160" height="76" rx="4" fill="${KADEME[kad][2]?'#b9c6b0':'#6f786c'}" stroke="#777" stroke-width="4"/><text data-lcd x="608" y="448" font-size="46" text-anchor="end" font-family="ui-monospace,monospace" font-weight="700" fill="#11150f"></text>`;
   s+=T(448,489,'⎓',16,'fill="#fff"')+T(510,489,'∼',18,'fill="#fff"')+T(454,522,'V',20,'fill="#f2a616" font-weight="700"')+T(622,522,'Ω',20,'fill="#f2a616" font-weight="700"')+T(454,692,'A',20,'fill="#3bb3ff" font-weight="700"');
   for(let i=0;i<KADEME.length;i++){const [a,ad]=KADEME[i],x=537+Math.sin(a*Math.PI/180)*86,y=590-Math.cos(a*Math.PI/180)*84;s+=T(x,y+4,ad,12,`data-k="${i}" fill="${i===kad?'#ffd23a':'#fff'}" font-weight="700" style="cursor:pointer"`)}
   s+=`<g data-t="topuz" style="cursor:grab"><circle cx="537" cy="590" r="64" fill="#8c9197"/><circle cx="537" cy="590" r="50" fill="#b9bec3"/><g transform="rotate(${KADEME[kad][0]} 537 590)"><rect x="525" y="532" width="24" height="116" rx="12" fill="#777d83"/><rect x="534" y="530" width="6" height="34" rx="3" fill="#fff"/></g></g>`;
   for(const [x,ad,r] of [[480,'A','#c22'],[535,'COM','#333'],[594,'VΩ','#c22']])s+=T(x,710,ad,13,`fill="${ad==='COM'?'#fff':ad==='A'?'#3bb3ff':'#f2a616'}" font-weight="700"`)+`<circle cx="${x}" cy="731" r="15" fill="${r}"/><circle cx="${x}" cy="731" r="6" fill="#000"/>`;
+  s+='</g>';
   // test noktaları
   for(const [k,[x,y]] of Object.entries(N))if(k!=='sase'){const u=P.some(p=>p.pin===k);s+=`<rect x="${x-7}" y="${y-7}" width="14" height="14" rx="3" fill="#0e3f8c" stroke="${u?'#1ee06a':'#6fb6ff'}" stroke-width="${u?4:3}"/>`}
-  for(const p of P){const [x,y]=p.pin?N[p.pin]:[p.x,p.y],m=p.yon,ex=x+m*66,ey=y+104;s+=L(`M${ex} ${ey}C${ex+m*30} ${ey+70} ${p.jk[0]} 800 ${p.jk[0]} ${p.jk[1]}`,p.renk,5,'pointer-events="none"')+`<g data-p="${p.r}" style="cursor:grab;touch-action:none"><path d="M${x} ${y}L${x+m*16} ${y+26}" stroke="#555" stroke-width="5" stroke-linecap="round"/><path d="M${x+m*17} ${y+27}L${ex} ${ey}" stroke="${p.renk}" stroke-width="24" stroke-linecap="round"/><path d="M${x+m*20} ${y+31}L${x+m*30} ${y+47}" stroke="#777" stroke-width="31"/><path d="M${x+m*16} ${y+25}L${ex} ${ey}" stroke="transparent" stroke-width="54"/></g>`}
+  for(const p of P){const [x,y]=p.pin?N[p.pin]:[p.x,p.y],m=p.yon,ex=x+m*66,ey=y+104;s+=L(`M${ex} ${ey}C${ex+m*30} ${ey+70} ${p.jk[0]+ox} ${p.jk[1]+oy+69} ${p.jk[0]+ox} ${p.jk[1]+oy}`,p.renk,5,'pointer-events="none"')+`<g data-p="${p.r}" style="cursor:grab;touch-action:none"><path d="M${x} ${y}L${x+m*16} ${y+26}" stroke="#555" stroke-width="5" stroke-linecap="round"/><path d="M${x+m*17} ${y+27}L${ex} ${ey}" stroke="${p.renk}" stroke-width="24" stroke-linecap="round"/><path d="M${x+m*20} ${y+31}L${x+m*30} ${y+47}" stroke="#777" stroke-width="31"/><path d="M${x+m*16} ${y+25}L${ex} ${ey}" stroke="transparent" stroke-width="54"/></g>`}
   svg.innerHTML=s+'</g>';ekran()};
  let son='';const ekran=()=>{if(msj.textContent.startsWith('Gerilim varken')||msj.textContent.startsWith('Ampermetre'))msj.textContent='Probları sürükle, multimetreyle ölç.';const l=svg.querySelector('[data-lcd]'),o=oku();l.textContent=o;const iz=P.map(p=>p.pin).join()+o;if(iz!==son){son=iz;if(KADEME[kad][2]==='b'&&o&&o!=='1 .')bip(2200,.35)}};
  const yenile=()=>{hesap();cizim();butonlar()};
@@ -83,13 +88,14 @@ export function devreAc(){
  // Dokunma
  const nok=e=>{const m=svg.getScreenCTM().inverse(),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(m);return[p.x,p.y]};
  let tut=null;
- const cevirTopuz=(x,y)=>{const a=(Math.atan2(x-537,590-y)*180/Math.PI+360)%360;let en=0,u=999;KADEME.forEach((k,i)=>{const d=Math.abs(((a-k[0]+540)%360)-180);if(d<u){u=d;en=i}});if(en!==kad){kad=en;bip(900,.015);cizim()}};
+ const cevirTopuz=(x,y)=>{const a=(Math.atan2(x-ox-537,590+oy-y)*180/Math.PI+360)%360;let en=0,u=999;KADEME.forEach((k,i)=>{const d=Math.abs(((a-k[0]+540)%360)-180);if(d<u){u=d;en=i}});if(en!==kad){kad=en;bip(900,.015);cizim()}};
  svg.addEventListener('pointerdown',e=>{const t=e.target,[x,y]=nok(e),p=t.closest('[data-p]'),k=t.closest('[data-k]'),a=t.closest('[data-t]');
-  if(p){const q=P.find(q=>q.r===p.dataset.p),[px,py]=q.pin?N[q.pin]:[q.x,q.y];tut={q,dx:x-px,dy:y-py}}else if(k){kad=+k.dataset.k;bip(900,.015);cizim();return}else if(a?.dataset.t==='topuz'){tut={topuz:1,x0:x,y0:y,oyna:false}}else if(a){cevir(a.dataset.t);return}else return;e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch{}});
- svg.addEventListener('pointermove',e=>{if(!tut)return;const [x,y]=nok(e);if(tut.topuz){if(Math.hypot(x-tut.x0,y-tut.y0)>8)tut.oyna=true;if(tut.oyna)cevirTopuz(x,y);return}
-  const q=tut.q;q.x=Math.max(8,Math.min(656,x-tut.dx));q.y=Math.max(20,Math.min(700,y-tut.dy));let en=24,h=null;for(const [k,[a,b]] of Object.entries(N)){const d=Math.hypot(a-q.x,b-q.y);if(d<en&&k!=='sase'&&P.every(o=>o===q||o.pin!==k)){en=d;h=k}}if(h!==q.pin&&h)bip(1400,.02);q.pin=h;cizim()});
+  if(p){const q=P.find(q=>q.r===p.dataset.p),[px,py]=q.pin?N[q.pin]:[q.x,q.y];tut={q,dx:x-px,dy:y-py}}else if(k){kad=+k.dataset.k;bip(900,.015);cizim();return}else if(a?.dataset.t==='topuz'){tut={topuz:1,x0:x,y0:y,oyna:false}}else if(a){cevir(a.dataset.t);return}else if(yan()){tut={pan:1,y0:e.clientY,p0:pan}}else return;e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch{}});
+ svg.addEventListener('pointermove',e=>{if(!tut)return;if(tut.pan){const s=svg.getBoundingClientRect().width/908;pan=tut.p0-(e.clientY-tut.y0)/s;cizim();return}const [x,y]=nok(e);if(tut.topuz){if(Math.hypot(x-tut.x0,y-tut.y0)>8)tut.oyna=true;if(tut.oyna)cevirTopuz(x,y);return}
+  const q=tut.q;q.x=Math.max(8,Math.min(656,x-tut.dx));q.y=Math.max(20,Math.min(700,y-tut.dy));let en=24,h=null;for(const [k,[a,b]] of Object.entries(N)){const d=Math.hypot(a-q.x,b-q.y);if(d<en&&k!=='sase'&&P.every(o=>o===q||o.pin!==k)){en=d;h=k}}if(h!==q.pin&&h)bip(1400,.02);q.pin=h;if(yan()){if(q.y>pan+H-50)pan+=7;else if(q.y<pan+40)pan-=7}cizim()});
  const birak=()=>{if(tut?.topuz&&!tut.oyna){kad=(kad+1)%KADEME.length;bip(900,.015);cizim()}tut=null};svg.addEventListener('pointerup',birak);svg.addEventListener('pointercancel',()=>tut=null);
- geri.onclick=()=>{kat.remove();ses?.close()};
+ const boyut=()=>cizim();addEventListener('resize',boyut);
+ geri.onclick=()=>{removeEventListener('resize',boyut);kat.remove();ses?.close()};
  window.__dv={ARIZA,N,sec:i=>{ariza=ARIZA[i];anahtar=dugme=1;bitti=false;yenile()},V:()=>({...V}),oku:(c,r,k)=>{P[0].pin=c;P[1].pin=r;kad=k;cizim();return oku()},durum:(a,d)=>{anahtar=a;dugme=d;yenile()},isi:()=>isiniyor(),ariza:()=>ARIZA.indexOf(ariza),ekranNokta:k=>{const p=new DOMPoint(...N[k]).matrixTransform(svg.getScreenCTM());return[p.x,p.y]}};
  yeni()}
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-devre]'))devreAc()});
